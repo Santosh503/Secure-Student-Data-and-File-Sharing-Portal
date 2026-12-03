@@ -1,0 +1,37 @@
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+    const inputId = button.getAttribute("data-password-toggle");
+    const input = inputId ? document.getElementById(inputId) : null;
+    if (!(input instanceof HTMLInputElement)) return;
+
+    button.addEventListener("click", () => {
+      const isVisible = input.type === "text";
+      input.type = isVisible ? "password" : "text";
+      const label = isVisible ? button.dataset.showLabel : button.dataset.hideLabel;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("title", label);
+      button.setAttribute("aria-pressed", String(!isVisible));
+      const icon = button.querySelector("i");
+      icon.classList.toggle("bi-eye", !isVisible);
+      icon.classList.toggle("bi-eye-slash", isVisible);
+    });
+
+    button.hidden = false;
+  });
+
+  const sidebar = document.getElementById("portalSidebar");
+  const menuToggle = document.querySelector(".menu-toggle");
+  if (!sidebar || !menuToggle) return;
+
+  menuToggle.addEventListener("click", () => {
+    const isOpen = sidebar.classList.toggle("is-open");
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!sidebar.classList.contains("is-open")) return;
+    if (sidebar.contains(event.target) || menuToggle.contains(event.target)) return;
+    sidebar.classList.remove("is-open");
+    menuToggle.setAttribute("aria-expanded", "false");
+  });
+});

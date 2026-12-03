@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">STUDENT RECORD</span><h1>{{ student.full_name }}</h1><p>{{ student.student_number }} <span class="profile-divider">·</span> Added {{ student.created_at.strftime('%b %d, %Y') }}</p></div>
+  <div class="heading-actions">
+    <a class="btn btn-outline-secondary" href="{{ url_for('students.list_students') }}"><i class="bi bi-arrow-left me-2"></i>Directory</a>
+    {% if current_user.role == 'administrator' %}<a class="btn btn-primary" href="{{ url_for('students.edit_student', student_id=student.id) }}"><i class="bi bi-pencil me-2"></i>Edit record</a>{% endif %}
+  </div>
+</div>
+<section class="content-card profile-card">
+  <div class="profile-record-heading"><span class="table-avatar large">{{ student.first_name[:1]|upper }}{{ student.last_name[:1]|upper }}</span><div><h2>{{ student.full_name }}</h2><span class="status-badge {{ 'is-active' if student.active else 'is-inactive' }}"><span></span>{{ "Active" if student.active else "Inactive" }}</span></div></div>
+  <dl class="profile-grid">
+    <div><dt>Student number</dt><dd>{{ student.student_number }}</dd></div>
+    <div><dt>Email address</dt><dd>{{ student.email }}</dd></div>
+    <div><dt>Department</dt><dd>{{ student.department }}</dd></div>
+    <div><dt>Program</dt><dd>{{ student.program }}</dd></div>
+    <div><dt>Semester</dt><dd>Semester {{ student.semester }}</dd></div>
+    <div><dt>Record created</dt><dd>{{ student.created_at.strftime('%B %d, %Y') }}</dd></div>
+  </dl>
+</section>
+{% endblock %}

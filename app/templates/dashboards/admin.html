@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Administrator dashboard{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">ADMINISTRATION</span><h1>Good to see you, {{ current_user.name.split()[0] }}.</h1><p>Here is the latest overview of your student community.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('students.create_student') }}"><i class="bi bi-plus-lg me-2"></i>Add student</a>
+</div>
+<section class="stats-grid" aria-label="University statistics">
+  <article class="stat-card"><div class="stat-top"><span>Total students</span><span class="stat-icon blue"><i class="bi bi-people"></i></span></div><strong>{{ stats.total_students }}</strong><small>All student records</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Active students</span><span class="stat-icon green"><i class="bi bi-person-check"></i></span></div><strong>{{ stats.active_students }}</strong><small>Currently enrolled</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Teachers</span><span class="stat-icon violet"><i class="bi bi-person-workspace"></i></span></div><strong>{{ stats.teachers }}</strong><small>Active teaching accounts</small></article>
+  <article class="stat-card"><div class="stat-top"><span>Student accounts</span><span class="stat-icon amber"><i class="bi bi-person-circle"></i></span></div><strong>{{ stats.student_accounts }}</strong><small>Registered portal users</small></article>
+</section>
+<section class="content-card">
+  <div class="section-heading"><div><h2>Recently added students</h2><p>New records across the university</p></div><a class="text-link" href="{{ url_for('students.list_students') }}">View all students <i class="bi bi-arrow-up-right"></i></a></div>
+  {% include "students/_table.html" %}
+</section>
+{% endblock %}

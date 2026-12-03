@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Student dashboard{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">STUDENT SERVICES</span><h1>Welcome, {{ student.first_name }}.</h1><p>Your student profile and account information.</p></div>
+  <span class="badge rounded-pill {{ 'text-bg-success' if student.active else 'text-bg-warning' }} px-3 py-2"><i class="bi {{ 'bi-check-circle' if student.active else 'bi-exclamation-circle' }} me-1"></i> {{ "Active" if student.active else "Inactive" }}</span>
+</div>
+<section class="profile-banner">
+  <div class="profile-avatar">{{ student.first_name[:1]|upper }}{{ student.last_name[:1]|upper }}</div>
+  <div><span class="eyebrow">STUDENT PROFILE</span><h2>{{ student.full_name }}</h2><p>{{ student.student_number }} <span class="profile-divider">·</span> {{ student.program }}</p></div>
+</section>
+<section class="content-card profile-card">
+  <div class="section-heading"><div><h2>Your information</h2><p>Contact your administrator if anything needs updating.</p></div></div>
+  <dl class="profile-grid">
+    <div><dt>University email</dt><dd>{{ student.email }}</dd></div>
+    <div><dt>Department</dt><dd>{{ student.department }}</dd></div>
+    <div><dt>Program</dt><dd>{{ student.program }}</dd></div>
+    <div><dt>Semester</dt><dd>Semester {{ student.semester }}</dd></div>
+    <div><dt>Student number</dt><dd>{{ student.student_number }}</dd></div>
+    <div><dt>Enrollment status</dt><dd>{{ "Active" if student.active else "Inactive" }}</dd></div>
+  </dl>
+</section>
+{% endblock %}

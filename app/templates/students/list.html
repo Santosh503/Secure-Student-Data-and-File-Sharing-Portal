@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Student directory{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">ACADEMIC RECORDS</span><h1>Student directory</h1><p>Search and review university student records.</p></div>
+  {% if current_user.role == 'administrator' %}<a class="btn btn-primary" href="{{ url_for('students.create_student') }}"><i class="bi bi-plus-lg me-2"></i>Add student</a>{% endif %}
+</div>
+<section class="content-card">
+  <form class="directory-filters" method="get" action="{{ url_for('students.list_students') }}">
+    <label class="search-control"><i class="bi bi-search"></i><input type="search" name="q" value="{{ search }}" placeholder="Search name, number, department..." aria-label="Search students"></label>
+    <select name="status" class="form-select filter-select" aria-label="Filter by status">
+      <option value="all" {{ 'selected' if status == 'all' }}>All statuses</option>
+      <option value="active" {{ 'selected' if status == 'active' }}>Active</option>
+      <option value="inactive" {{ 'selected' if status == 'inactive' }}>Inactive</option>
+    </select>
+    <button class="btn btn-primary" type="submit">Search</button>
+    {% if search or status != 'all' %}<a class="btn btn-outline-secondary" href="{{ url_for('students.list_students') }}">Clear</a>{% endif %}
+  </form>
+  <div class="directory-meta"><span><strong>{{ students.total }}</strong> student{{ '' if students.total == 1 else 's' }} found</span></div>
+  <div class="table-responsive">
+    <table class="table portal-table align-middle mb-0">
+      <thead><tr><th>Student</th><th>Student no.</th><th>Department</th><th>Program</th><th>Semester</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for student in students.items %}
+        <tr>
+          <td><div class="table-person"><span class="table-avatar">{{ student.first_name[:1]|upper }}{{ student.last_name[:1]|upper }}</span><span><strong>{{ student.full_name }}</strong><small>{{ student.email }}</small></span></div></td>
+          <td class="text-muted">{{ student.student_number }}</td><td>{{ student.department }}</td><td>{{ student.program }}</td><td>Semester {{ student.semester }}</td>
+          <td><span class="status-badge {{ 'is-active' if student.active else 'is-inactive' }}"><span></span>{{ "Active" if student.active else "Inactive" }}</span></td>
+          <td class="text-end text-nowrap">
+            <a class="table-action" href="{{ url_for('students.student_detail', student_id=student.id) }}" aria-label="View {{ student.full_name }}"><i class="bi bi-eye"></i></a>
+            {% if current_user.role == 'administrator' %}
+            <a class="table-action ms-2" href="{{ url_for('students.edit_student', student_id=student.id) }}" aria-label="Edit {{ student.full_name }}"><i class="bi bi-pencil"></i></a>
+            <form class="d-inline ms-2" method="post" action="{{ url_for('students.toggle_student_status', student_id=student.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="table-action status-action" type="submit" aria-label="{{ 'Deactivate' if student.active else 'Activate' }} {{ student.full_name }}" title="{{ 'Deactivate' if student.active else 'Activate' }}"><i class="bi {{ 'bi-person-dash' if student.active else 'bi-person-check' }}"></i></button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7"><div class="table-empty"><i class="bi bi-inbox"></i><span>No students match your search.</span></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if students.pages > 1 %}
+  <nav class="pagination-wrap" aria-label="Student directory pages">
+    {% if students.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('students.list_students', q=search, status=status, page=students.prev_num) }}"><i class="bi bi-arrow-left me-1"></i>Previous</a>{% else %}<span></span>{% endif %}
+    <span>Page {{ students.page }} of {{ students.pages }}</span>
+    {% if students.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('students.list_students', q=search, status=status, page=students.next_num) }}">Next<i class="bi bi-arrow-right ms-1"></i></a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

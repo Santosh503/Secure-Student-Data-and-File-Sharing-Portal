@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Teacher accounts{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">ACCESS MANAGEMENT</span><h1>Teacher accounts</h1><p>Create and review staff accounts with read-only student access.</p></div>
+</div>
+<div class="two-column-layout">
+  <section class="content-card form-card">
+    <div class="section-heading"><div><h2>Add a teacher</h2><p>Teacher accounts can view and search student records.</p></div></div>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">{{ form.name.label(class_="form-label") }}{{ form.name(class_="form-control") }}{% for error in form.name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+      <div class="mb-3">{{ form.email.label(class_="form-label") }}{{ form.email(class_="form-control", placeholder="name@kusoed.edu.np") }}{% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+      <div class="mb-4">{{ form.password.label(class_="form-label") }}{{ form.password(class_="form-control", autocomplete="new-password") }}<div class="form-text">Use at least 12 characters. Share this password securely.</div>{% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+      {{ form.submit(class_="btn btn-primary") }}
+    </form>
+  </section>
+  <section class="content-card">
+    <div class="section-heading"><div><h2>Teaching staff</h2><p>{{ teachers|length }} account{{ '' if teachers|length == 1 else 's' }}</p></div></div>
+    <div class="teacher-list">
+      {% for teacher in teachers %}
+      <div class="teacher-row"><span class="table-avatar">{{ teacher.name[:1]|upper }}</span><div><strong>{{ teacher.name }}</strong><small>{{ teacher.email }}</small></div><span class="status-badge {{ 'is-active' if teacher.active else 'is-inactive' }}"><span></span>{{ "Active" if teacher.active else "Inactive" }}</span></div>
+      {% else %}
+      <div class="table-empty"><i class="bi bi-person-workspace"></i><span>No teacher accounts yet.</span></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

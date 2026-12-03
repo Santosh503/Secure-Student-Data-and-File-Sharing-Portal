@@ -9,3 +9,7 @@ __pycache__/
 *.log
 storage/
 *.tmp
+seed.py
+.gitignore
+tests/
+potral/

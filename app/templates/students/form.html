@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">ACADEMIC RECORDS</span><h1>{{ heading }}</h1><p>Enter the student's university information below.</p></div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('students.list_students') }}"><i class="bi bi-arrow-left me-2"></i>Back to directory</a>
+</div>
+<section class="content-card form-card">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-section-title"><i class="bi bi-person-lines-fill"></i><div><h2>Student information</h2><p>Fields marked with * are required.</p></div></div>
+    <div class="row g-3">
+      {% for field in [form.student_number, form.first_name, form.last_name, form.email, form.department, form.program, form.semester] %}
+      <div class="col-md-6">
+        {{ field.label(class_="form-label") }} <span class="required-mark">*</span>
+        {% if field.name == 'semester' %}{{ field(class_="form-select") }}{% else %}{{ field(class_="form-control") }}{% endif %}
+        {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <div class="col-12 mt-4"><div class="form-check form-switch">{{ form.active(class_="form-check-input") }}{{ form.active.label(class_="form-check-label") }}<div class="form-text">Inactive records remain available to administrators for reference.</div></div></div>
+    </div>
+    <div class="form-actions"><a class="btn btn-outline-secondary" href="{{ url_for('students.list_students') }}">Cancel</a>{{ form.submit(class_="btn btn-primary") }}</div>
+  </form>
+</section>
+{% endblock %}
