@@ -4,7 +4,7 @@ A first-stage university portal built with Flask, PostgreSQL, Flask-SQLAlchemy, 
 
 ## Features
 
-- Student self-registration, sign-in, and POST-based sign-out. Passwords are stored as Werkzeug password hashes; sessions use Flask-Login.
+- Student and teacher sign-in, with POST-based sign-out. Student and teacher accounts are provisioned by the administrator. Passwords are stored as Werkzeug password hashes; sessions use Flask-Login.
 - CSRF protection on forms and state-changing requests, secure/HTTP-only session cookie settings, and a 12-character minimum password length.
 - Three backend-enforced roles:
   - **Administrator:** manage student records, activate/deactivate them, and create teacher accounts.
@@ -14,7 +14,7 @@ A first-stage university portal built with Flask, PostgreSQL, Flask-SQLAlchemy, 
 - Student search, status filters, pagination, and create/read/update/deactivate operations.
 - Responsive Bootstrap-based interface.
 
-Public registration creates student accounts only. Student, teacher, and administrator accounts must use a Kathmandu University email address ending in `@kusoed.edu.np`. Create the first administrator from the command line; administrators can provision teacher accounts in the portal.
+Student, teacher, and administrator accounts must use a Kathmandu University email address ending in `@kusoed.edu.np`. Create the first administrator from the command line; administrators can provision student and teacher accounts in the portal.
 
 ## Requirements
 
@@ -81,7 +81,7 @@ Public registration creates student accounts only. Student, teacher, and adminis
    flask --app run.py run
    ```
 
-   Open `http://127.0.0.1:5000`. Student users can register from the sign-in page. Administrators create teacher accounts from **Teacher accounts**.
+   Open `http://127.0.0.1:5000`. Administrators create student accounts from **Students** and teacher accounts from **Teacher accounts**.
 
 `init-db` is intended for a fresh installation. For subsequent schema changes, use the existing Flask-Migrate integration (`flask --app run.py db migrate -m "describe change"` followed by `flask --app run.py db upgrade`).
 

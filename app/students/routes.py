@@ -49,21 +49,30 @@ def list_students():
 @students_bp.route("/new", methods=["GET", "POST"])
 @roles_required(User.ROLE_ADMIN)
 def create_student():
-    form = StudentForm()
+    form = StudentForm(creating=True)
     if form.validate_on_submit():
+        email = form.email.data.strip().lower()
+        user = User(
+            name=f"{form.first_name.data.strip()} {form.last_name.data.strip()}",
+            email=email,
+            role=User.ROLE_STUDENT,
+            active=form.active.data,
+        )
+        user.set_password(form.password.data)
         student = Student(
             student_number=form.student_number.data.strip(),
             first_name=form.first_name.data.strip(),
             last_name=form.last_name.data.strip(),
-            email=form.email.data.strip().lower(),
+            email=email,
             department=form.department.data.strip(),
             program=form.program.data.strip(),
             semester=form.semester.data,
             active=form.active.data,
+            user=user,
         )
         db.session.add(student)
         db.session.commit()
-        flash("Student record created.", "success")
+        flash("Student account created.", "success")
         return redirect(url_for("students.list_students"))
     return render_template(
         "students/form.html",
@@ -90,14 +99,21 @@ def edit_student(student_id):
     student = db.get_or_404(Student, student_id)
     form = StudentForm(obj=student, student_id=student.id)
     if form.validate_on_submit():
+        email = form.email.data.strip().lower()
         student.student_number = form.student_number.data.strip()
         student.first_name = form.first_name.data.strip()
         student.last_name = form.last_name.data.strip()
-        student.email = form.email.data.strip().lower()
+        student.email = email
         student.department = form.department.data.strip()
         student.program = form.program.data.strip()
         student.semester = form.semester.data
         student.active = form.active.data
+        if student.user:
+            student.user.name = student.full_name
+            student.user.email = email
+            student.user.active = form.active.data
+            if form.password.data:
+                student.user.set_password(form.password.data)
         db.session.commit()
         flash("Student record updated.", "success")
         return redirect(url_for("students.student_detail", student_id=student.id))

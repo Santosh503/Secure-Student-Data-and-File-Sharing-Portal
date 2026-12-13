@@ -13,3 +13,4 @@ seed.py
 .gitignore
 tests/
 potral/
+config/

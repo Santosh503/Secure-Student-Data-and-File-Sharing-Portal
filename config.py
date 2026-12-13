@@ -18,4 +18,4 @@ class Config:
     REMEMBER_COOKIE_SAMESITE = "Lax"
     REMEMBER_COOKIE_DURATION = timedelta(days=30)
     WTF_CSRF_TIME_LIMIT = 3600
-    DEMO_SEEDING_ENABLED = os.getenv("DEMO_SEEDING_ENABLED", "false").lower() == "true"
+    # DEMO_SEEDING_ENABLED = os.getenv("DEMO_SEEDING_ENABLED", "false").lower() == "true"

@@ -17,6 +17,14 @@
         {% for error in field.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
       </div>
       {% endfor %}
+      {% if form.password %}
+      <div class="col-md-6">
+        {{ form.password.label(class_="form-label") }}{% if form.creating %} <span class="required-mark">*</span>{% endif %}
+        {{ form.password(class_="form-control", autocomplete="new-password") }}
+        <div class="form-text">{% if form.creating %}Share this password securely with the student.{% else %}Enter a new password only to reset it.{% endif %}</div>
+        {% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+      </div>
+      {% endif %}
       <div class="col-12 mt-4"><div class="form-check form-switch">{{ form.active(class_="form-check-input") }}{{ form.active.label(class_="form-check-label") }}<div class="form-text">Inactive records remain available to administrators for reference.</div></div></div>
     </div>
     <div class="form-actions"><a class="btn btn-outline-secondary" href="{{ url_for('students.list_students') }}">Cancel</a>{{ form.submit(class_="btn btn-primary") }}</div>
