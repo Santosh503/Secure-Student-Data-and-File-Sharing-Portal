@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}File Upload{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">STUDENT STORAGE</span><h1>File Upload</h1><p>Organize your documents in two fixed directories.</p></div>
+</div>
+<section class="file-folder-grid" aria-label="Student file folders">
+  {% for category in ['sensitive', 'academic'] %}
+  {% set folder = folders[category] %}
+  <a class="file-folder-card" href="{{ url_for('files.folder', category=category) }}">
+    <span class="file-folder-icon {{ 'sensitive' if category == 'sensitive' else 'academic' }}">
+      <i class="bi {{ 'bi-shield-lock' if category == 'sensitive' else 'bi-journal-text' }}"></i>
+    </span>
+    <div>
+      <h2>{{ category_names[category] }}</h2>
+      <p>{{ folder.file_count if folder.file_count is defined else 0 }} file(s)</p>
+    </div>
+    <i class="bi bi-chevron-right file-folder-arrow"></i>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

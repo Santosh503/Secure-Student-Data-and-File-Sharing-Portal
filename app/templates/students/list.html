@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Student directory{% endblock %}
+{% block title %}{{ 'Student accounts' if current_user.role == 'administrator' else 'Student directory' }}{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <div><span class="eyebrow">ACADEMIC RECORDS</span><h1>Student directory</h1><p>Search and review university student records.</p></div>
-  {% if current_user.role == 'administrator' %}<a class="btn btn-primary" href="{{ url_for('students.create_student') }}"><i class="bi bi-plus-lg me-2"></i>Add student</a>{% endif %}
+  <div><span class="eyebrow">{{ 'ACCOUNT MANAGEMENT' if current_user.role == 'administrator' else 'ACADEMIC RECORDS' }}</span><h1>{{ 'Student accounts' if current_user.role == 'administrator' else 'Student directory' }}</h1><p>{{ 'Create and manage student portal accounts.' if current_user.role == 'administrator' else 'Search and review university student records.' }}</p></div>
+  {% if current_user.role == 'administrator' %}<a class="btn btn-primary" href="{{ url_for('students.create_student') }}"><i class="bi bi-plus-lg me-2"></i>Add student account</a>{% endif %}
 </div>
 <section class="content-card">
   <form class="directory-filters" method="get" action="{{ url_for('students.list_students') }}">
@@ -33,6 +33,10 @@
             <form class="d-inline ms-2" method="post" action="{{ url_for('students.toggle_student_status', student_id=student.id) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button class="table-action status-action" type="submit" aria-label="{{ 'Deactivate' if student.active else 'Activate' }} {{ student.full_name }}" title="{{ 'Deactivate' if student.active else 'Activate' }}"><i class="bi {{ 'bi-person-dash' if student.active else 'bi-person-check' }}"></i></button>
+            </form>
+            <form class="d-inline ms-2" method="post" action="{{ url_for('students.delete_student', student_id=student.id) }}" onsubmit="return confirm('Delete this student account and all of its stored files? This cannot be undone.');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="table-action text-danger" type="submit" aria-label="Delete {{ student.full_name }}" title="Delete account"><i class="bi bi-trash"></i></button>
             </form>
             {% endif %}
           </td>

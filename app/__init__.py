@@ -26,11 +26,13 @@ def create_app(test_config=None):
     from app.dashboards import dashboards_bp
     from app.students import students_bp
     from app.admin import admin_bp
+    from app.files import files_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboards_bp)
     app.register_blueprint(students_bp, url_prefix="/students")
     app.register_blueprint(admin_bp, url_prefix="/admin")
+    app.register_blueprint(files_bp, url_prefix="/files")
 
     @login_manager.user_loader
     def load_user(user_id):

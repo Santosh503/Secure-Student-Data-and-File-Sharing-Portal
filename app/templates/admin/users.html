@@ -2,28 +2,56 @@
 {% block title %}Teacher accounts{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <div><span class="eyebrow">ACCESS MANAGEMENT</span><h1>Teacher accounts</h1><p>Create and review staff accounts with read-only student access.</p></div>
+  <div><span class="eyebrow">ACCOUNT MANAGEMENT</span><h1>Teacher accounts</h1><p>Create and manage staff portal accounts.</p></div>
+  <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#addTeacherModal"><i class="bi bi-plus-lg me-2"></i>Add teacher account</button>
 </div>
-<div class="two-column-layout">
-  <section class="content-card form-card">
-    <div class="section-heading"><div><h2>Add a teacher</h2><p>Teacher accounts can view and search student records.</p></div></div>
+<section class="content-card">
+  <div class="section-heading">
+    <div><h2>Teacher accounts</h2><p>{{ teachers|length }} account{{ '' if teachers|length == 1 else 's' }}</p></div>
+  </div>
+  <div class="table-responsive">
+    <table class="table portal-table align-middle mb-0">
+      <thead><tr><th>Teacher</th><th>Email</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for teacher in teachers %}
+        <tr>
+          <td><div class="table-person"><span class="table-avatar">{{ teacher.name[:1]|upper }}</span><span><strong>{{ teacher.name }}</strong><small>Teacher account</small></span></div></td>
+          <td>{{ teacher.email }}</td>
+          <td><span class="status-badge {{ 'is-active' if teacher.active else 'is-inactive' }}"><span></span>{{ 'Active' if teacher.active else 'Inactive' }}</span></td>
+          <td class="text-end text-nowrap">
+            <a class="table-action" href="{{ url_for('admin.teacher_detail', user_id=teacher.id) }}" aria-label="View {{ teacher.name }}" title="View"><i class="bi bi-eye"></i></a>
+            <a class="table-action ms-2" href="{{ url_for('admin.edit_teacher', user_id=teacher.id) }}" aria-label="Edit {{ teacher.name }}" title="Edit"><i class="bi bi-pencil"></i></a>
+            <form class="d-inline ms-2" method="post" action="{{ url_for('admin.toggle_teacher_status', user_id=teacher.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="table-action status-action" type="submit" aria-label="{{ 'Deactivate' if teacher.active else 'Activate' }} {{ teacher.name }}" title="{{ 'Deactivate' if teacher.active else 'Activate' }}"><i class="bi {{ 'bi-person-dash' if teacher.active else 'bi-person-check' }}"></i></button>
+            </form>
+            <form class="d-inline" method="post" action="{{ url_for('admin.delete_teacher', user_id=teacher.id) }}" onsubmit="return confirm('Delete this teacher account? This cannot be undone.');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="table-action text-danger" type="submit" aria-label="Delete {{ teacher.name }}" title="Delete account"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4"><div class="table-empty"><i class="bi bi-person-workspace"></i><span>No teacher accounts yet.</span></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="modal fade" id="addTeacherModal" tabindex="-1" aria-labelledby="addTeacherModalLabel" aria-hidden="true" {% if form.errors %}data-show-on-load="true"{% endif %}>
+  <div class="modal-dialog"><div class="modal-content">
     <form method="post" novalidate>
       {{ form.hidden_tag() }}
-      <div class="mb-3">{{ form.name.label(class_="form-label") }}{{ form.name(class_="form-control") }}{% for error in form.name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
-      <div class="mb-3">{{ form.email.label(class_="form-label") }}{{ form.email(class_="form-control", placeholder="name@kusoed.edu.np") }}{% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
-      <div class="mb-4">{{ form.password.label(class_="form-label") }}{{ form.password(class_="form-control", autocomplete="new-password") }}<div class="form-text">Use at least 12 characters. Share this password securely.</div>{% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
-      {{ form.submit(class_="btn btn-primary") }}
+      <div class="modal-header"><h2 class="modal-title fs-6" id="addTeacherModalLabel">Add teacher account</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <p class="form-text mb-3">Provide the teacher’s university account details.</p>
+        <div class="mb-3">{{ form.name.label(class_="form-label") }}{{ form.name(class_="form-control") }}{% for error in form.name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+        <div class="mb-3">{{ form.email.label(class_="form-label") }}{{ form.email(class_="form-control", placeholder="name@kusoed.edu.np") }}{% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+        <div>{{ form.password.label(class_="form-label") }}{{ form.password(class_="form-control", autocomplete="new-password") }}<div class="form-text">Use at least 12 characters. Share this password securely.</div>{% for error in form.password.errors %}<div class="field-error">{{ error }}</div>{% endfor %}</div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>{{ form.submit(class_="btn btn-primary") }}</div>
     </form>
-  </section>
-  <section class="content-card">
-    <div class="section-heading"><div><h2>Teaching staff</h2><p>{{ teachers|length }} account{{ '' if teachers|length == 1 else 's' }}</p></div></div>
-    <div class="teacher-list">
-      {% for teacher in teachers %}
-      <div class="teacher-row"><span class="table-avatar">{{ teacher.name[:1]|upper }}</span><div><strong>{{ teacher.name }}</strong><small>{{ teacher.email }}</small></div><span class="status-badge {{ 'is-active' if teacher.active else 'is-inactive' }}"><span></span>{{ "Active" if teacher.active else "Inactive" }}</span></div>
-      {% else %}
-      <div class="table-empty"><i class="bi bi-person-workspace"></i><span>No teacher accounts yet.</span></div>
-      {% endfor %}
-    </div>
-  </section>
+  </div></div>
 </div>
 {% endblock %}

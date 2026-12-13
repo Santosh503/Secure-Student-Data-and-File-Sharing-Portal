@@ -3,7 +3,6 @@
 {% block content %}
 <div class="page-heading">
   <div><span class="eyebrow">ADMINISTRATION</span><h1>Good to see you, {{ current_user.name.split()[0] }}.</h1><p>Here is the latest overview of your student community.</p></div>
-  <a class="btn btn-primary" href="{{ url_for('students.create_student') }}"><i class="bi bi-plus-lg me-2"></i>Add student</a>
 </div>
 <section class="stats-grid" aria-label="University statistics">
   <article class="stat-card"><div class="stat-top"><span>Total students</span><span class="stat-icon blue"><i class="bi bi-people"></i></span></div><strong>{{ stats.total_students }}</strong><small>All student records</small></article>

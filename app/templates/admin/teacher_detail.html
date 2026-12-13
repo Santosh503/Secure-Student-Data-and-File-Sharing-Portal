@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ teacher.name }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">TEACHER ACCOUNT</span><h1>{{ teacher.name }}</h1><p>Account details and status.</p></div>
+  <div class="heading-actions">
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.users') }}"><i class="bi bi-arrow-left me-2"></i>Teacher accounts</a>
+    <a class="btn btn-primary" href="{{ url_for('admin.edit_teacher', user_id=teacher.id) }}"><i class="bi bi-pencil me-2"></i>Edit account</a>
+  </div>
+</div>
+<section class="content-card profile-card">
+  <div class="profile-record-heading">
+    <span class="table-avatar large">{{ teacher.name[:1]|upper }}</span>
+    <div><h2>{{ teacher.name }}</h2><span class="status-badge {{ 'is-active' if teacher.active else 'is-inactive' }}"><span></span>{{ 'Active' if teacher.active else 'Inactive' }}</span></div>
+  </div>
+  <dl class="profile-grid">
+    <div><dt>Full name</dt><dd>{{ teacher.name }}</dd></div>
+    <div><dt>University email</dt><dd>{{ teacher.email }}</dd></div>
+    <div><dt>Account created</dt><dd>{{ teacher.created_at.strftime('%B %d, %Y') }}</dd></div>
+  </dl>
+</section>
+{% endblock %}

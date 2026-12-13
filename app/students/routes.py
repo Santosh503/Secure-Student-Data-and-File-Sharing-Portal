@@ -1,9 +1,15 @@
-from flask import flash, redirect, render_template, request, url_for
+from flask import abort, flash, redirect, render_template, request, url_for
 from sqlalchemy import or_
 
 from app.decorators import roles_required
 from app.extensions import db
-from app.models import Student, User
+from app.files.storage import (
+    ensure_student_folders,
+    ensure_student_storage,
+    remove_student_storage,
+    student_storage_directory,
+)
+from app.models import FileAsset, FileFolder, Student, User
 from app.students import students_bp
 from app.students.forms import StudentForm
 
@@ -72,6 +78,8 @@ def create_student():
         )
         db.session.add(student)
         db.session.commit()
+        ensure_student_folders(student)
+        db.session.commit()
         flash("Student account created.", "success")
         return redirect(url_for("students.list_students"))
     return render_template(
@@ -115,6 +123,8 @@ def edit_student(student_id):
             if form.password.data:
                 student.user.set_password(form.password.data)
         db.session.commit()
+        ensure_student_storage(student)
+        db.session.commit()
         flash("Student record updated.", "success")
         return redirect(url_for("students.student_detail", student_id=student.id))
     return render_template(
@@ -134,3 +144,63 @@ def toggle_student_status(student_id):
     status = "activated" if student.active else "deactivated"
     flash(f"{student.full_name} has been {status}.", "success")
     return redirect(url_for("students.student_detail", student_id=student.id))
+
+
+@students_bp.route("/<int:student_id>/delete", methods=["POST"])
+@roles_required(User.ROLE_ADMIN)
+def delete_student(student_id):
+    student = db.get_or_404(Student, student_id)
+    student_name = student.full_name
+    user = student.user
+    storage_directory = student_storage_directory(student)
+    db.session.execute(
+        db.delete(FileAsset).where(FileAsset.owner_student_id == student.id)
+    )
+    db.session.execute(
+        db.delete(FileFolder).where(FileFolder.student_id == student.id)
+    )
+    db.session.delete(student)
+    if user is not None:
+        db.session.delete(user)
+    db.session.commit()
+    remove_student_storage(student, storage_directory)
+    flash(f"Student account for {student_name} was deleted.", "success")
+    return redirect(url_for("students.list_students"))
+
+
+@students_bp.route("/<int:student_id>/files")
+@students_bp.route("/<int:student_id>/files/<category>")
+@roles_required(User.ROLE_ADMIN)
+def student_files(student_id, category=None):
+    student = db.get_or_404(Student, student_id)
+    ensure_student_folders(student)
+    db.session.commit()
+    folders = (
+        db.session.execute(
+            db.select(FileFolder)
+            .where(FileFolder.student_id == student.id)
+            .order_by(FileFolder.category.asc())
+        ).scalars().all()
+    )
+    if category not in (None, FileFolder.CATEGORY_SENSITIVE, FileFolder.CATEGORY_ACADEMIC):
+        abort(404)
+
+    files = []
+    selected_folder = None
+    if category:
+        selected_folder = next((folder for folder in folders if folder.category == category), None)
+        if selected_folder:
+            files = db.session.execute(
+                db.select(FileAsset)
+                .where(FileAsset.folder_id == selected_folder.id)
+                .order_by(FileAsset.uploaded_at.desc())
+            ).scalars().all()
+    return render_template(
+        "students/files.html",
+        student=student,
+        folders=folders,
+        selected_folder=selected_folder,
+        category=category,
+        files=files,
+        active_page="students",
+    )
