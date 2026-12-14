@@ -195,6 +195,10 @@ def student_files(student_id, category=None):
                 .where(FileAsset.folder_id == selected_folder.id)
                 .order_by(FileAsset.uploaded_at.desc())
             ).scalars().all()
+    for folder in folders:
+        folder.file_count = db.session.scalar(
+            db.select(db.func.count(FileAsset.id)).where(FileAsset.folder_id == folder.id)
+        )
     return render_template(
         "students/files.html",
         student=student,
@@ -202,5 +206,5 @@ def student_files(student_id, category=None):
         selected_folder=selected_folder,
         category=category,
         files=files,
-        active_page="students",
+        active_page="student_data",
     )

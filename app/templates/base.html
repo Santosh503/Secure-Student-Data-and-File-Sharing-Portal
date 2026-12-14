@@ -22,6 +22,11 @@
         <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboards.index') }}">
           <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
         </a>
+        {% if current_user.role == 'administrator' %}
+        <a class="nav-link {% if active_page == 'student_data' %}active{% endif %}" href="{{ url_for('admin.student_data') }}">
+          <i class="bi bi-folder2-open"></i><span>Student data</span>
+        </a>
+        {% endif %}
         {% if current_user.role == 'student' %}
         <a class="nav-link {% if active_page == 'files' %}active{% endif %}" href="{{ url_for('files.index') }}">
           <i class="bi bi-folder2-open"></i><span>File Upload</span>

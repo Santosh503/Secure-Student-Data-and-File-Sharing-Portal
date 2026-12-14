@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Student data{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span class="eyebrow">STUDENT PORTFOLIOS</span><h1>Student data</h1><p>Browse each student's uploaded files by directory.</p></div>
+</div>
+{% if students %}
+<section class="student-directory-grid" aria-label="Student directories">
+  {% for student in students %}
+  <a class="student-directory-card" href="{{ url_for('students.student_files', student_id=student.id) }}">
+    <span class="student-directory-icon"><i class="bi bi-folder-fill"></i></span>
+    <span class="student-directory-copy"><strong>{{ student.full_name }}</strong><small>{{ student.student_number }}</small></span>
+    <i class="bi bi-chevron-right student-directory-arrow" aria-hidden="true"></i>
+  </a>
+  {% endfor %}
+</section>
+{% else %}
+<section class="content-card file-empty-state">
+  <span class="empty-icon"><i class="bi bi-folder2-open"></i></span>
+  <h2>No student directories yet</h2>
+  <p>Student directories appear here after student accounts are created.</p>
+</section>
+{% endif %}
+{% endblock %}

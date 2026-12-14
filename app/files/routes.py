@@ -45,6 +45,62 @@ def authorize_folder(student_id):
     abort(403)
 
 
+def save_uploaded_file(student, category):
+    uploaded = request.files.get("file")
+    if uploaded is None or not uploaded.filename:
+        raise ValueError("Choose a file to upload.")
+
+    original_name = secure_filename(uploaded.filename)
+    if not original_name:
+        raise ValueError("The uploaded filename is not valid.")
+    if len(original_name) > 255:
+        original_name = original_name[:255]
+
+    folders = ensure_student_folders(student)
+    folder = folders[category]
+    extension = Path(original_name).suffix[:20]
+    mime_type = uploaded.mimetype or mimetypes.guess_type(original_name)[0] or "application/octet-stream"
+    stored_filename = build_stored_filename(extension)
+    directory = get_category_directory(student, category)
+    physical_path = directory / stored_filename
+
+    if category == FileFolder.CATEGORY_SENSITIVE:
+        protection_preference = FileAsset.PREFERENCE_FUTURE_ENCRYPTED
+    else:
+        selected_preference = request.form.get("protection_preference", FileAsset.PREFERENCE_NORMAL)
+        if selected_preference not in (
+            FileAsset.PREFERENCE_NORMAL,
+            FileAsset.PREFERENCE_ENCRYPTED_REQUESTED,
+        ):
+            selected_preference = FileAsset.PREFERENCE_NORMAL
+        protection_preference = selected_preference
+
+    uploaded.save(physical_path)
+    asset = FileAsset(
+        owner_student_id=student.id,
+        folder_id=folder.id,
+        display_name=original_name,
+        stored_filename=stored_filename,
+        extension=extension,
+        mime_type=mime_type,
+        file_size=physical_path.stat().st_size,
+        category=category,
+        protection_preference=protection_preference,
+        is_encrypted=False,
+        relative_storage_path=physical_path.resolve().relative_to(
+            Path(current_app.config["STORAGE_ROOT"]).resolve()
+        ).as_posix(),
+    )
+    db.session.add(asset)
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        physical_path.unlink(missing_ok=True)
+        raise
+    return original_name
+
+
 @files_bp.route("/")
 @roles_required(User.ROLE_STUDENT)
 def index():
@@ -94,66 +150,30 @@ def upload(category):
     if category not in (FileFolder.CATEGORY_SENSITIVE, FileFolder.CATEGORY_ACADEMIC):
         abort(404)
     student = current_student()
-    uploaded = request.files.get("file")
-    if uploaded is None or not uploaded.filename:
-        flash("Choose a file to upload.", "danger")
-        return redirect(url_for("files.folder", category=category))
-
-    folders = ensure_student_folders(student)
-    folder = folders[category]
-
-    original_name = secure_filename(uploaded.filename)
-    if not original_name:
-        flash("The uploaded filename is not valid.", "danger")
-        return redirect(url_for("files.folder", category=category))
-    if len(original_name) > 255:
-        original_name = original_name[:255]
-
-    extension = Path(original_name).suffix[:20]
-    mime_type = uploaded.mimetype or mimetypes.guess_type(original_name)[0] or "application/octet-stream"
-    stored_filename = build_stored_filename(extension)
-    directory = get_category_directory(student, category)
-    physical_path = directory / stored_filename
-
-    if category == FileFolder.CATEGORY_SENSITIVE:
-        protection_preference = FileAsset.PREFERENCE_FUTURE_ENCRYPTED
-    else:
-        selected_preference = request.form.get("protection_preference", FileAsset.PREFERENCE_NORMAL)
-        if selected_preference not in (
-            FileAsset.PREFERENCE_NORMAL,
-            FileAsset.PREFERENCE_ENCRYPTED_REQUESTED,
-        ):
-            selected_preference = FileAsset.PREFERENCE_NORMAL
-        protection_preference = selected_preference
-
-    uploaded.save(physical_path)
-    file_size = physical_path.stat().st_size
-    relative_path = physical_path.resolve().relative_to(
-        Path(current_app.config["STORAGE_ROOT"]).resolve()
-    ).as_posix()
-
-    asset = FileAsset(
-        owner_student_id=student.id,
-        folder_id=folder.id,
-        display_name=original_name,
-        stored_filename=stored_filename,
-        extension=extension,
-        mime_type=mime_type,
-        file_size=file_size,
-        category=category,
-        protection_preference=protection_preference,
-        is_encrypted=False,
-        relative_storage_path=relative_path,
-    )
-    db.session.add(asset)
     try:
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-        physical_path.unlink(missing_ok=True)
-        raise
+        original_name = save_uploaded_file(student, category)
+    except ValueError as error:
+        flash(str(error), "danger")
+        return redirect(url_for("files.folder", category=category))
     flash(f"{original_name} uploaded.", "success")
     return redirect(url_for("files.folder", category=category))
+
+
+@files_bp.route("/admin/<int:student_id>/<category>/upload", methods=["POST"])
+@roles_required(User.ROLE_ADMIN)
+def admin_upload(student_id, category):
+    if category not in (FileFolder.CATEGORY_SENSITIVE, FileFolder.CATEGORY_ACADEMIC):
+        abort(404)
+    student = db.get_or_404(Student, student_id)
+    try:
+        original_name = save_uploaded_file(student, category)
+    except ValueError as error:
+        flash(str(error), "danger")
+        return redirect(
+            url_for("students.student_files", student_id=student.id, category=category)
+        )
+    flash(f"{original_name} uploaded.", "success")
+    return redirect(url_for("students.student_files", student_id=student.id, category=category))
 
 
 @files_bp.route("/<file_id>/open")

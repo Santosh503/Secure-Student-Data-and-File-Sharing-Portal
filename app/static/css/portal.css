@@ -162,6 +162,15 @@ a:hover { color: #0369a1; }
 .file-folder-card h2 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
 .file-folder-card p { margin: 0; color: #929baa; font-size: 11px; }
 .file-folder-arrow { margin-left: auto; color: #a4acb8; }
+.student-directory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; }
+.student-directory-card { display: flex; min-width: 0; min-height: 100px; align-items: center; gap: 13px; padding: 17px; border: 1px solid var(--line); border-radius: 13px; color: var(--ink); background: var(--white); box-shadow: 0 3px 10px rgb(20 35 55 / 2%); }
+.student-directory-card:hover { color: var(--ink); border-color: #bfdbfe; box-shadow: 0 8px 24px rgb(20 35 55 / 7%); transform: translateY(-1px); }
+.student-directory-icon { display: grid; width: 54px; height: 48px; flex: 0 0 auto; place-items: center; border-radius: 12px; color: #3b82f6; background: #eff6ff; font-size: 34px; }
+.student-directory-copy { min-width: 0; }
+.student-directory-copy strong, .student-directory-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.student-directory-copy strong { color: #293244; font-size: 12px; font-weight: 700; }
+.student-directory-copy small { margin-top: 5px; color: #929baa; font-size: 10px; }
+.student-directory-arrow { margin-left: auto; color: #a4acb8; font-size: 11px; }
 .file-manager-card { margin-top: 0; }
 .file-table { min-width: 620px; }
 .file-name-cell { display: flex; align-items: center; gap: 10px; }

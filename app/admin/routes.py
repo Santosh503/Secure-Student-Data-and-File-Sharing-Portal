@@ -4,7 +4,20 @@ from app.admin import admin_bp
 from app.auth.forms import TeacherAccountEditForm, TeacherAccountForm
 from app.decorators import roles_required
 from app.extensions import db
-from app.models import User
+from app.models import Student, User
+
+
+@admin_bp.route("/student-data")
+@roles_required(User.ROLE_ADMIN)
+def student_data():
+    students = db.session.execute(
+        db.select(Student).order_by(Student.last_name.asc(), Student.first_name.asc())
+    ).scalars().all()
+    return render_template(
+        "admin/student_data.html",
+        students=students,
+        active_page="student_data",
+    )
 
 
 @admin_bp.route("/users", methods=["GET", "POST"])
